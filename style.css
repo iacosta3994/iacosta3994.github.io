@@ -38,11 +38,11 @@
   --print-paper: #fdfcfe;
   --print-ink: #16141a;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-photo: 28px;
-  --radius-card: 28px;
-  --radius-row: 26px;
-  --radius-panel: 20px;
-  --radius-thumb: 12px;
+  --radius-photo: 24px;
+  --radius-card: 20px;
+  --radius-row: 20px;
+  --radius-panel: 16px;
+  --radius-thumb: 10px;
   --radius-chip: 999px;
   --radius-skip: 0.4rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -62,6 +62,7 @@ html {
   overflow-x: clip;
   scroll-behavior: smooth;
   background: var(--crust);
+  scrollbar-color: var(--surface1) var(--crust);
 }
 
 body {
@@ -80,6 +81,7 @@ body {
   line-height: 1.62;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: var(--wash-peach);
 }
 
 /* the canvas vignette: edges darken, never pure black */
@@ -116,9 +118,32 @@ a:hover {
   color: var(--text);
 }
 
+/* focus is instant everywhere: no transition ever names the outline */
 :focus-visible {
   outline: 2px solid var(--peach);
   outline-offset: 3px;
+}
+
+.linkstack a:focus-visible {
+  outline-offset: 3px;
+  border-color: var(--peach);
+  background: var(--wash-peach-strong);
+}
+
+.linkstack a:focus-visible svg {
+  color: var(--text);
+}
+
+.more summary:focus-visible,
+.pills a:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-skip);
+}
+
+.game-show:focus-visible,
+.covers a:focus-visible,
+.personality:focus-visible {
+  outline-offset: 2px;
 }
 
 .skip {
@@ -211,7 +236,8 @@ a:hover {
   object-fit: cover;
   border-radius: var(--radius-photo);
   border: 1px solid var(--line);
-  box-shadow: 0 18px 40px var(--shadow-photo);
+  /* a defined edge does the work; the shadow only seats the photo */
+  box-shadow: 0 8px 16px -8px var(--shadow-photo);
 }
 
 .portrait {
@@ -295,6 +321,7 @@ h3 {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-row);
   background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--line);
   color: var(--text);
   font-size: 1rem;
   font-weight: 500;
@@ -349,6 +376,14 @@ h3 {
   color: var(--peach);
 }
 
+.more summary::marker {
+  color: var(--peach);
+}
+
+.more summary:active {
+  color: var(--text);
+}
+
 /* sections and panels */
 
 .section {
@@ -369,7 +404,7 @@ h3 {
 
 .vibe-grid {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .snippet {
@@ -453,6 +488,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: var(--radius-thumb);
   line-height: 0;
+  transition: border-color 0.18s var(--ease-out);
 }
 
 .covers img {
@@ -464,6 +500,20 @@ h3 {
 
 .covers a:hover,
 .covers a:focus-visible {
+  border-color: var(--lavender);
+}
+
+.covers a:active,
+.game-show:active {
+  border-color: var(--peach);
+}
+
+.game-show {
+  transition: border-color 0.18s var(--ease-out);
+}
+
+.game-show:hover,
+.game-show:focus-visible {
   border-color: var(--lavender);
 }
 
@@ -511,6 +561,12 @@ h3 {
 
 .pills a:hover {
   color: var(--peach);
+}
+
+.pills a:active,
+.nav a:active,
+.mark:active {
+  color: var(--text);
 }
 
 .games-source {
@@ -576,7 +632,7 @@ h3 {
 .personality img {
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: var(--radius-thumb);
 }
 
 /* footer */
@@ -626,13 +682,82 @@ section[id] {
   }
 }
 
+/* small screens: the measure holds, the gutters stay honest */
+@media (max-width: 40rem) {
+  body {
+    font-size: 1rem;
+  }
+
+  .hero {
+    padding: 2.25rem 0 2rem;
+  }
+
+  .portraits {
+    gap: 0.6rem;
+  }
+
+  h1 {
+    margin-top: 1.1rem;
+  }
+
+  .lede {
+    font-size: 1.05rem;
+  }
+
+  .linkstack {
+    margin-top: 1.5rem;
+  }
+
+  .linkstack a {
+    min-height: 3.25rem;
+    padding: 0.65rem 2.6rem;
+  }
+
+  .linkstack a svg {
+    left: 1rem;
+  }
+
+  .section {
+    padding: 2.75rem 0;
+  }
+
+  .section-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .snippet {
+    padding: 1.25rem;
+  }
+
+  .covers {
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+  }
+
+  .more summary {
+    padding: 1.1rem 0;
+  }
+
+  .foot-inner {
+    padding-bottom: 1.6rem;
+  }
+}
+
+/* still on request: no smooth scroll, no jelly, no fading edges.
+   The cover rotation in the page script already checks the same setting. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .linkstack a {
+  .linkstack a,
+  .linkstack a svg,
+  .covers a,
+  .game-show {
     transition: none;
+  }
+
+  .linkstack a:active {
+    transform: none;
   }
 }
 
